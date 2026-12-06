@@ -25,7 +25,7 @@ class MenuRichHandler(ConstellationRichHandler):
         elif record.levelno >= logging.WARNING:
             style = "bold yellow"
         else:
-            style = "bold green"
+            style = "bold blue"
         return Text(f"{self.path[-PATH_WIDTH:]:<{PATH_WIDTH}}", style=style)
 
 
@@ -54,4 +54,4 @@ def prompt(text: str = "> ") -> str:
         return f"\001\033[{code}m\002"
     stamp = datetime.now().strftime("|%Y-%m-%d %H:%M:%S|")
     path = f"{menu_handler.path[-PATH_WIDTH:]:<{PATH_WIDTH}}"
-    return f"{esc('2;36')}{stamp}{esc('0')} {esc('1;35')}{path}{esc('0')} {text}"
+    return f"{esc('2;36')}{stamp}{esc('0')} {esc('1;34')}{path}{esc('0')} {text}"
