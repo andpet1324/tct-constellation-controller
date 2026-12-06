@@ -25,7 +25,7 @@ def set_bias(tgt: dict[str, Any]) -> None:
         return
 
     new_voltage = (tgt["hv"].read_output().payload)["voltage"]
-    tgt["ctrl"].log.status(f"Voltage set to {new_voltage}")
+    tgt["ctrl"].log.info(f"Voltage set to {new_voltage}")
     return
 
 
@@ -39,7 +39,7 @@ def set_laser_dac(tgt: dict[str, Any]) -> None:
         log.error(f"Waiting for state ORBIT failed with {err}")
         return
 
-    tgt["ctrl"].log.status(f"Laser DAC set to {dac}")
+    tgt["ctrl"].log.info(f"Laser DAC set to {dac}")
     return
 
 
@@ -53,5 +53,5 @@ def set_laser_frequency(tgt: dict[str, Any]) -> None:
         log.error(f"Waiting for state ORBIT failed with {err}")
         return
 
-    tgt["ctrl"].log.status(f"Laser frequency set to {frequency}")
+    tgt["ctrl"].log.info(f"Laser frequency set to {frequency}")
     return
