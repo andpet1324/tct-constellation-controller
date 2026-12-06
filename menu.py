@@ -10,9 +10,11 @@ import readline
 import pathlib
 import time
 from typing import Any
+import logging
 
 from .controller import TCTController
 from .menu_layout import controller_menu
+from .menu_log import log, set_path, prompt
 
 readline.parse_and_bind("tab: complete")
 
@@ -44,7 +46,7 @@ class Menu:
 
     def print_help(self, tgt: dict[str, Any]) -> None:
         for name, (descr, _) in self._lines.items():
-            print(f"{name:<12} {descr}")
+            log.info(f"{name:<12} {descr}")
 
     def path(self) -> str:
         if self._parent is None:
@@ -54,16 +56,17 @@ class Menu:
             return name + self._name + "/"
 
     def path_print(self, tgt: dict[str, Any]) -> None:
-        print(self.path())
+        log.info(self.path())
 
     def steer(self, tgt: dict[str, Any]) -> None:
         while True:
             readline.set_completer(self._complete)
+            set_path(self.path())
             try:
-                cmd = input(self.path() + " > ").strip().upper()
+                cmd = input(prompt("> ")).strip().upper()
             except KeyboardInterrupt:
                 # ASK TO KEEP SATELLITES IN ORBIT
-                print("Exiting menu")
+                log.info("Exiting menu")
                 return
             if not cmd:
                 continue
@@ -75,11 +78,11 @@ class Menu:
                 try:
                     func(tgt)
                 except (KeyboardInterrupt, EOFError):
-                    print("\nCancelled")
+                    log.warning("Cancelled")
                 except Exception as err:
-                    print(f"function {func} failed with {err}")
+                    log.error(f"function {func} failed with {err}")
             else:
-                print("Command not in list of commands. Type HELP for list of commands.")
+                log.warning("Command not in list of commands. Type HELP for list of commands.")
 
     def submenu(self, cmd, descr):
         sub = Menu(cmd.upper(), parent=self)
@@ -102,7 +105,7 @@ def find_sat(satellites: dict, name: str) -> tuple[str, Any] | tuple[None, None]
                 return k, v
         return (None, None)
     except RuntimeError as err:
-        print(f"Finding satellites failed with {err}")
+        log.error(f"Finding satellites failed with {err}")
         return (None, None)
 
 def main(args: list[str] | None = None):
@@ -126,7 +129,6 @@ def main(args: list[str] | None = None):
         laser_id, laser = find_sat(satellites, "ParticularsLaserController")
         satellite_ids = [daq_id, hv_id, writer_id, stage_id, laser_id]
 
-    # CHECK IF SATELLITES ARE IN ORBIT ALREADY -> ASK FOR RE-INIT
     ctrl.set_daq(daq)
     ctrl.bring_up(opts.config, satellite_ids)
     ctrl.set_data_dir(opts.config, writer_id)

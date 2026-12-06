@@ -10,6 +10,7 @@ from .h5_alibava import AlibavaRun
 from ..controller import TCTController
 from ..prompts import readline_int, readline_float, readline_bool, readline_path
 from ..scans.common import reconfigure, run_identifier, data_directory, get_position, clear_h5
+from ..menu_log import log
 
 ZOFFSET: float = 0.1 # 100 um
 
@@ -67,8 +68,8 @@ def focus_finder(
     ax_sig.set_xlabel("z position")
     ax_sig.set_ylabel("σ [channels]")
 
-    print(k for k in numpy.linspace(z_start, z_start + zrange, zsteps))
-    print(i for i in numpy.linspace(pos0["x"], pos0["x"] + xrange, xsteps))
+    log.debug(list(k for k in numpy.linspace(z_start, z_start + zrange, zsteps)))
+    log.debug(list(i for i in numpy.linspace(pos0["x"], pos0["x"] + xrange, xsteps)))
 
     count = 0
     scan_range = xsteps + zsteps
@@ -118,7 +119,7 @@ def focus_finder(
                             lines["fit"].set_data([], [])
                             lines["fit"].set_label("fit failed")
 
-                        print(f"run {count} (z={z}, x={x}): sigma = {sigma:.3f} ± {sigma_err:.3f} channels")
+                        log.info(f"run {count} (z={z}, x={x}): sigma = {sigma:.3f} ± {sigma_err:.3f} channels")
                         widths.append((z, x, sigma, sigma_err))
 
                         ax_hits.set_title(f"z = {z}, x = {x}")
@@ -146,10 +147,10 @@ def focus_finder(
         if valid:
             i = numpy.nanargmin(w[:, 2])
             z_best, x_best, s_best, s_err = w[i]
-            print(f"Smallest sigma: {s_best:.3f} ± {s_err:.3f} at z = {z_best:.3f}, x = {x_best:.3f}")
+            log.info(f"Smallest sigma: {s_best:.3f} ± {s_err:.3f} at z = {z_best:.3f}, x = {x_best:.3f}")
             ax_sig.axvline(z_best, color="k", ls="--", lw=1)
         else:
-            print("No successful fits, could not determine focus")
+            log.warning("No successful fits, could not determine focus")
 
     except KeyboardInterrupt:
         if run_id is not None:
@@ -181,9 +182,9 @@ def cmd_focus_finder(tgt: dict[str, Any]) -> None:
                          xrange, xsteps, zrange, zsteps, 
                          initial_position)
         except Exception as err:
-            print(f"Focus finder interrupted with error: {err}")
+            log.error(f"Focus finder interrupted with error: {err}")
         finally:
-            print("Focus finder ended. Moving stages to initial position")
+            log.info("Focus finder ended. Moving stages to initial position")
             reconfigure(tgt["ctrl"], tgt["stage"], {"position": initial_position})
             return
     return

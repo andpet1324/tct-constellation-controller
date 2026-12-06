@@ -6,6 +6,7 @@ from constellation.core.controller import SatelliteCommLink
 from ..controller import TCTController
 from ..scans.common import reconfigure, run_identifier, data_directory, clear_h5, get_position
 from ..prompts import readline_int, readline_bool
+from ..menu_log import log
 
 
 def run_pedestals(
@@ -15,7 +16,7 @@ def run_pedestals(
     data_dir: pathlib.Path,
 ) -> None:
     """Take data in PEDESTAL mode for an amount of triggers"""
-    ctrl.log.status(f"Setting Alibava to PEDESTAL mode")
+    ctrl.log.info(f"Setting Alibava to PEDESTAL mode")
     reconfigure(ctrl, daq, {"run_type": "PEDESTAL"})
 
     count = 0
@@ -40,7 +41,7 @@ def run_adc(
     report_pos: bool,
 ) -> None:
     """Take data in RADSOURCE mode for an amount of triggers"""
-    ctrl.log.status(f"Setting Alibava to RADSOURCE mode")
+    ctrl.log.info(f"Setting Alibava to RADSOURCE mode")
     reconfigure(ctrl, daq, {"run_type": "RADSOURCE"})
 
     count = 0
@@ -53,7 +54,7 @@ def run_adc(
             count += 1
             if report_pos:
                 pos = get_position(ctrl, stage)
-                ctrl.log.status(f"Stages currently at {pos}")
+                ctrl.log.info(f"Stages currently at {pos}")
 
     except KeyboardInterrupt:
         for run_id in run_ids:
@@ -67,9 +68,9 @@ def cmd_run_pedestals(tgt: dict[str, Any]) -> None:
     try:
         run_pedestals(tgt["ctrl"], tgt["daq"], triggers, data_dir)
     except Exception as err:
-        print(f"Monitor pedestals interrupted with error: {err}")
+        log.error(f"Monitor pedestals interrupted with error: {err}")
     finally:
-        print("Monitor pedestals ended")
+        log.info("Monitor pedestals ended")
         return
 
 def cmd_run_adc(tgt: dict[str, Any]) -> None:
@@ -80,7 +81,7 @@ def cmd_run_adc(tgt: dict[str, Any]) -> None:
     try:
         run_adc(tgt["ctrl"], tgt["daq"], tgt["stage"], triggers, data_dir, report_pos)
     except Exception as err:
-        print(f"Monitor pedestals interrupted with error: {err}")
+        log.error(f"Monitor pedestals interrupted with error: {err}")
     finally:
-        print("Monitor pedestals ended")
+        log.info("Monitor pedestals ended")
         return

@@ -7,6 +7,7 @@ from .h5_alibava import AlibavaRun
 from ..controller import TCTController
 from ..prompts import readline_int, readline_dir, readline_bool
 from ..scans.common import reconfigure, run_identifier, data_directory, get_position, read_hv, clear_h5
+from ..menu_log import log
 
 
 def laser_scan(
@@ -25,7 +26,7 @@ def laser_scan(
         confused with the LASER mode which relies on internal 
         Alibava pulsing (I think).
     """
-    ctrl.log.status(f"Setting Alibava to RADSOURCE mode")
+    ctrl.log.info(f"Setting Alibava to RADSOURCE mode")
     reconfigure(ctrl, daq, {"run_type": "RADSOURCE"})
 
     position = get_position(ctrl, stage)
@@ -44,7 +45,7 @@ def laser_scan(
     if csv_dir is not None:
         try:
             with AlibavaRun.from_run_id(run_id, data_dir, str(daq), clear=True) as run:
-                ctrl.log.status(f"Data written to {run.to_csv(csv_dir, point)}")
+                ctrl.log.info(f"Data written to {run.to_csv(csv_dir, point)}")
         except Exception as err:
             ctrl.log.warning(f"Could not write {run_id} to csv: {err}")
 
@@ -66,8 +67,8 @@ def cmd_laser_scan(tgt: dict[str, Any]) -> None:
                 triggers, data_dir, csv_dir
             )
         except Exception as err:
-            print(f"Laser scan interrupted with error: {err}")
+            log.error(f"Laser scan interrupted with error: {err}")
         finally:
-            print("Laser scan ended")
+            log.info("Laser scan ended")
             return
     return

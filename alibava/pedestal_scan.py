@@ -14,6 +14,7 @@ from ..controller import TCTController, daq_type
 from ..prompts import readline_int, readline_dir
 from .h5_alibava import AlibavaRun
 from ..scans.common import read_hv, reconfigure, run_identifier, data_directory, get_position, clear_h5
+from ..menu_log import log
 
 
 def pedestal_scan(
@@ -27,7 +28,7 @@ def pedestal_scan(
 ) -> None:
     """Take data in PEDESTAL mode for an amount of triggers"""
     if daq_type(daq) == "ALIBAVA":
-        ctrl.log.status(f"Setting Alibava to PEDESTAL mode")
+        ctrl.log.info(f"Setting Alibava to PEDESTAL mode")
         reconfigure(ctrl, daq, {"run_type": "PEDESTAL"})
 
     position = get_position(ctrl, stage)
@@ -43,7 +44,7 @@ def pedestal_scan(
 
     try:
         with AlibavaRun.from_run_id(run_id, data_dir, str(daq), clear=True) as run:
-            ctrl.log.status(f"Data written to {run.to_csv_pedestals(csv_dir, point)}")
+            ctrl.log.info(f"Data written to {run.to_csv_pedestals(csv_dir, point)}")
     except Exception as err:
         ctrl.log.warning(f"Could not write {run_id} to csv: {err}")
 
@@ -51,13 +52,13 @@ def cmd_pedestal_scan(tgt: dict[str, Any]) -> None:
     trgs = readline_int("triggers", 1000)
     csv_dir = readline_dir("data directory for csv")
     if csv_dir is None:
-        print("CSV directory required!")
+        log.warning("CSV directory required!")
         return
     data_dir = data_directory(tgt["cfg"], tgt["writer"])
     try:
         pedestal_scan(tgt["ctrl"], tgt["stage"], tgt["daq"], tgt["hv"], trgs, data_dir, csv_dir)
     except Exception as err:
-        print(f"Pedestal scan interrupted with error: {err}")
+        log.error(f"Pedestal scan interrupted with error: {err}")
     finally:
-        print("Pedestal scan ended")
+        log.info("Pedestal scan ended")
         return

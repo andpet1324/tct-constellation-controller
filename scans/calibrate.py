@@ -10,6 +10,7 @@ from constellation.core.controller import SatelliteCommLink
 
 from ..controller import TCTController
 from ..prompts import readline_bool
+from ..menu_log import log
 
 
 def calibrate(
@@ -21,30 +22,30 @@ def calibrate(
 ) -> None:
     """Self-calibrate the scope and home the stage, raising if either fails. 0 Means it passed"""
     if run_scope:
-        ctrl.log.status("Scope self-calibration...")
+        ctrl.log.info("Scope self-calibration...")
         response = daq.calibrate()
         if not response.success:
             raise RuntimeError(f"Scope calibration failed: {response.errmsg}")
         if response.payload != 0:
             raise RuntimeError(f"Scope calibration returned status {response.payload}: {response.msg}")
-        ctrl.log.status(response.msg + " (0 = passed)")
+        ctrl.log.info(response.msg + " (0 = passed)")
 
     if run_stage:
-        ctrl.log.status("Homing stage...")
+        ctrl.log.info("Homing stage...")
         response = stage.home()
         if not response.success:
             raise RuntimeError(f"Homing failed: {response.errmsg}")
-        ctrl.log.status(response.msg)
+        ctrl.log.info(response.msg)
 
 
 def cmd_calibrate(tgt: dict[str, Any]) -> None:
-    print("Self-calibrate the scope and home the stage")
+    log.info("Self-calibrate the scope and home the stage")
     scope = readline_bool("Calibrate the scope?", False)
     stage = readline_bool("Calibrate the stage?", False)
     try:
         calibrate(tgt["ctrl"], tgt["daq"], tgt["stage"], scope, stage)
     except Exception as err:
-        print(f"Calibration ended with error: {err}")
+        log.error(f"Calibration ended with error: {err}")
     finally:
-        print("Calibration ended")
+        log.info("Calibration ended")
         return

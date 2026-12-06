@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt
 from .h5_alibava import AlibavaRun
 from ..monitor_base import Monitor
 from ..prompts import readline_int, readline_float, readline_path, readline_bool
+from ..menu_log import log
 
 DELAY_INTERVAL = 8
 ALLOWANCE = 5
@@ -281,9 +282,9 @@ def cmd_monitor_pedestals(tgt: dict[str, Any]) -> None:
     try:
         tgt["alibava"].monitor_pedestals(tgt["interval"])
     except Exception as err:
-        print(f"Monitor pedestals interrupted with error: {err}")
+        log.error(f"Monitor pedestals interrupted with error: {err}")
     finally:
-        print("Monitor pedestals ended")
+        log.info("Monitor pedestals ended")
 
 
 def cmd_monitor_adc(tgt: dict[str, Any]) -> None:
@@ -300,8 +301,8 @@ def cmd_monitor_adc(tgt: dict[str, Any]) -> None:
             delay, pedestal_data, hit_threshold, ch_min, ch_max, tgt["interval"]
         )
     except Exception as err:
-        print(f"Monitor ADC interrupted with error: {err}")
+        log.error(f"Monitor ADC interrupted with error: {err}")
     finally:
-        print("Monitor ADC ended")
+        log.info("Monitor ADC ended")
 
 

@@ -13,6 +13,7 @@ from ..prompts import readline_int, readline_dir
 from .common import reconfigure, read_hv, data_directory, run_identifier, get_position, clear_h5, open_run
 
 from constellation.core.controller import SatelliteCommLink
+from ..menu_log import log
 
 
 def bias_scan(
@@ -30,14 +31,14 @@ def bias_scan(
         The range is (start, stop, step).
     """
     if daq_type(daq) == "ALIBAVA":
-        ctrl.log.status(f"Setting Alibava to RADSOURCE mode")
+        ctrl.log.info(f"Setting Alibava to RADSOURCE mode")
         reconfigure(ctrl, daq, {"run_type": "RADSOURCE"})
 
     if not voltages:
         raise ValueError("Voltage range contains no points")
 
     for index, voltage in enumerate(voltages, start=1):
-        ctrl.log.status(f"Voltage {index}/{len(voltages)}: {voltage}V")
+        ctrl.log.info(f"Voltage {index}/{len(voltages)}: {voltage}V")
 
         reconfigure(ctrl, hv, {"voltage": voltage})
 
@@ -51,7 +52,7 @@ def bias_scan(
 
             try:
                 with open_run(run_id, data_dir, daq, clear=True) as run:
-                    ctrl.log.status(f"Data written to {run.to_csv(csv_dir, point)}")
+                    ctrl.log.info(f"Data written to {run.to_csv(csv_dir, point)}")
             except Exception as err:
                 ctrl.log.warning(f"Could not write {run_id} to csv: {err}")
         except KeyboardInterrupt:
@@ -70,7 +71,7 @@ def cmd_bias_scan(tgt: dict[str, Any]) -> None:
     voltages = [float(v) for v in range(vi, vf, vstep)]
     csv_dir = readline_dir("data directory for csv")
     if csv_dir is None:
-        print("CSV directory required!")
+        log.warning("CSV directory required!")
         return
     data_dir = data_directory(tgt["cfg"], tgt["writer"])
     try:
@@ -78,7 +79,7 @@ def cmd_bias_scan(tgt: dict[str, Any]) -> None:
             tgt["ctrl"], tgt["stage"], tgt["daq"], tgt["hv"],
             voltages, trgs, data_dir, csv_dir)
     except Exception as err:
-        print(f"Bias scan interrupted with error: {err}")
+        log.error(f"Bias scan interrupted with error: {err}")
     finally:
-        print("Bias scan ended")
+        log.info("Bias scan ended")
         return
