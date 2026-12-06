@@ -10,9 +10,42 @@ import readline
 import pathlib
 import time
 from typing import Any
+import logging
 
 from .controller import TCTController
 from .menu_layout import controller_menu
+from rich.console import Console
+from rich.text import Text
+from constellation.core.logging import ConstellationRichHandler
+
+PATH_WIDTH = 12
+
+
+class MenuRichHandler(ConstellationRichHandler):
+    """Constellation console style, with the menu path in place of the log level."""
+    path = "ROOT"
+
+    def get_level_text(self, record: logging.LogRecord) -> Text:
+        if record.levelno >= logging.ERROR:
+            style = "bold red"
+        elif record.levelno >= logging.WARNING:
+            style = "bold yellow"
+        else:
+            style = "bold green"
+        return Text(f"{self.path[-PATH_WIDTH:]:<{PATH_WIDTH}}", style=style)
+
+
+menu_handler = MenuRichHandler(
+    console=Console(),
+    show_path=False,
+    show_time=True,
+    omit_repeated_times=False,
+    log_time_format="|%Y-%m-%d %H:%M:%S|",
+)
+log = logging.getLogger("MENU")
+log.addHandler(menu_handler)
+log.propagate = False  # keep menu lines out of the root handler
+log.setLevel(logging.INFO)
 
 readline.parse_and_bind("tab: complete")
 
@@ -59,11 +92,12 @@ class Menu:
     def steer(self, tgt: dict[str, Any]) -> None:
         while True:
             readline.set_completer(self._complete)
+            menu_handler.path = self.path().strip("/") or "ROOT"
             try:
                 cmd = input(self.path() + " > ").strip().upper()
             except KeyboardInterrupt:
                 # ASK TO KEEP SATELLITES IN ORBIT
-                print("Exiting menu")
+                log.info("Exiting menu")
                 return
             if not cmd:
                 continue
@@ -75,11 +109,11 @@ class Menu:
                 try:
                     func(tgt)
                 except (KeyboardInterrupt, EOFError):
-                    print("\nCancelled")
+                    log.warning("Cancelled")
                 except Exception as err:
-                    print(f"function {func} failed with {err}")
+                    log.error(f"function {func} failed with {err}")
             else:
-                print("Command not in list of commands. Type HELP for list of commands.")
+                log.warning("Command not in list of commands. Type HELP for list of commands.")
 
     def submenu(self, cmd, descr):
         sub = Menu(cmd.upper(), parent=self)
@@ -102,7 +136,7 @@ def find_sat(satellites: dict, name: str) -> tuple[str, Any] | tuple[None, None]
                 return k, v
         return (None, None)
     except RuntimeError as err:
-        print(f"Finding satellites failed with {err}")
+        log.error(f"Finding satellites failed with {err}")
         return (None, None)
 
 def main(args: list[str] | None = None):
@@ -126,7 +160,6 @@ def main(args: list[str] | None = None):
         laser_id, laser = find_sat(satellites, "ParticularsLaserController")
         satellite_ids = [daq_id, hv_id, writer_id, stage_id, laser_id]
 
-    # CHECK IF SATELLITES ARE IN ORBIT ALREADY -> ASK FOR RE-INIT
     ctrl.set_daq(daq)
     ctrl.bring_up(opts.config, satellite_ids)
     ctrl.set_data_dir(opts.config, writer_id)
