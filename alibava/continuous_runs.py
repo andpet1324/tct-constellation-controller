@@ -6,6 +6,7 @@ from constellation.core.controller import SatelliteCommLink
 from ..controller import TCTController
 from ..scans.common import reconfigure, run_identifier, data_directory, clear_h5, get_position
 from ..prompts import readline_int, readline_bool
+from ..menu_log import log
 
 
 def run_pedestals(
@@ -67,9 +68,9 @@ def cmd_run_pedestals(tgt: dict[str, Any]) -> None:
     try:
         run_pedestals(tgt["ctrl"], tgt["daq"], triggers, data_dir)
     except Exception as err:
-        print(f"Monitor pedestals interrupted with error: {err}")
+        log.error(f"Monitor pedestals interrupted with error: {err}")
     finally:
-        print("Monitor pedestals ended")
+        log.info("Monitor pedestals ended")
         return
 
 def cmd_run_adc(tgt: dict[str, Any]) -> None:
@@ -80,7 +81,7 @@ def cmd_run_adc(tgt: dict[str, Any]) -> None:
     try:
         run_adc(tgt["ctrl"], tgt["daq"], tgt["stage"], triggers, data_dir, report_pos)
     except Exception as err:
-        print(f"Monitor pedestals interrupted with error: {err}")
+        log.error(f"Monitor pedestals interrupted with error: {err}")
     finally:
-        print("Monitor pedestals ended")
+        log.info("Monitor pedestals ended")
         return

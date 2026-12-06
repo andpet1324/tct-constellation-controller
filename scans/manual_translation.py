@@ -13,6 +13,7 @@ from constellation.core.controller import SatelliteCommLink
 from ..controller import TCTController, daq_type
 from ..prompts import readline_int, readline_dir
 from .common import read_hv, reconfigure, run_identifier, data_directory, get_position, open_run, clear_h5, clear_all_h5
+from ..menu_log import log, prompt as prompt_text
 
 
 def manual_translation(
@@ -36,7 +37,7 @@ def manual_translation(
     # Wait for user input and then move the stages
     while True:
         # Ask for new absolute coordinates in format x,y,z
-        input_position = input("New position as x,y,z in mm (0 - 50 mm) [empty to stop]: ").strip()
+        input_position = input(prompt_text("New position as x,y,z in mm (0 - 50 mm) [empty to stop]: ")).strip()
 
         if not input_position:
             break
@@ -83,7 +84,7 @@ def cmd_manual_translation(tgt: dict[str, Any]) -> None:
             tgt["ctrl"], tgt["stage"], tgt["daq"], tgt["hv"], 
             trgs, data_dir, csv_dir)
     except Exception as err:
-        print(f"Manual translation interrupted with error: {err}")
+        log.error(f"Manual translation interrupted with error: {err}")
     finally:
-        print("Manual translation ended")
+        log.info("Manual translation ended")
         return

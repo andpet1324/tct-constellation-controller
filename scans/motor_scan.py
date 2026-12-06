@@ -15,6 +15,7 @@ from constellation.core.controller import SatelliteCommLink
 from ..controller import TCTController, daq_type
 from ..prompts import readline_dir, readline_int, readline_bool, readline_float
 from .common import reconfigure, read_hv, data_directory, run_identifier, get_position, clear_h5, open_run
+from ..menu_log import log
 
 
 def motor_scan(
@@ -94,7 +95,7 @@ def cmd_motor_scan(tgt: dict[str, Any]) -> None:
     scan_hv = readline_bool("Scan voltage range", False)
     voltage = None
     if scan_hv:
-        print("Before scanning make sure the leakage current is minimal at the extreme voltage!")
+        log.warning("Before scanning make sure the leakage current is minimal at the extreme voltage!")
         vi = readline_int("Starting voltage", -100)
         vf = readline_int("Stopping voltage", -110)
         vstep = readline_int("Voltage stepsize", 1)
@@ -135,7 +136,7 @@ def cmd_motor_scan(tgt: dict[str, Any]) -> None:
 
     csv_dir = readline_dir("data directory for csv")
     if csv_dir is None:
-        print("CSV directory required!")
+        log.warning("CSV directory required!")
         return
     data_dir = data_directory(tgt["cfg"], tgt["writer"])
     try:
@@ -145,7 +146,7 @@ def cmd_motor_scan(tgt: dict[str, Any]) -> None:
             trgs, data_dir, csv_dir, voltage
         )
     except Exception as err:
-        print(f"Motor scan interrupted with error: {err}")
+        log.error(f"Motor scan interrupted with error: {err}")
     finally:
-        print("Motor scan ended")
+        log.info("Motor scan ended")
         return

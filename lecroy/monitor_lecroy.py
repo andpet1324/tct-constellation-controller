@@ -19,6 +19,7 @@ import numpy
 from constellation.core.monitoring import Metric
 
 from ..monitor_base import Monitor
+from ..menu_log import log
 
 ## NOT WORKING RIGHT NOW!
 
@@ -61,16 +62,16 @@ class LeCroyMonitor(Monitor):
         if sender != self._daq:
             return
         with self._lock:
-            print("METRIC NAME = ", metric.name)
+            log.debug(f"METRIC NAME = {metric.name}")
             if metric.name.startswith(WAVEFORM_METRIC):
                 channel = int(metric.name[len(WAVEFORM_METRIC) :])
                 self._add_waveform(channel, numpy.asarray(value, dtype=float))
             elif metric.name == "SAMPLING_PERIOD":
                 self._sampling_period = float(value)
-                print("SAMPLING_PERIOD = ", float(value))
+                log.debug(f"SAMPLING_PERIOD = {float(value)}")
             elif metric.name == "SAMPLE_OFFSET":
                 self._sample_offset = float(value)
-                print("SAMPLE OFFSET = ", float(value))
+                log.debug(f"SAMPLE OFFSET = {float(value)}")
             elif metric.name == "NUM_TRIGGERS":
                 # The counter starts from zero again in a new run
                 # Is this a good way to do this? Subscribe to run metric instead?
@@ -168,6 +169,6 @@ def cmd_monitor_waveforms(tgt: dict[str, Any]) -> None:
     except KeyboardInterrupt:
         pass
     except Exception as err:
-        print(f"Monitor waveforms interrupted with error: {err}")
+        log.error(f"Monitor waveforms interrupted with error: {err}")
     finally:
-        print("Monitor waveforms ended")
+        log.info("Monitor waveforms ended")

@@ -14,38 +14,7 @@ import logging
 
 from .controller import TCTController
 from .menu_layout import controller_menu
-from rich.console import Console
-from rich.text import Text
-from constellation.core.logging import ConstellationRichHandler
-
-PATH_WIDTH = 12
-
-
-class MenuRichHandler(ConstellationRichHandler):
-    """Constellation console style, with the menu path in place of the log level."""
-    path = "ROOT"
-
-    def get_level_text(self, record: logging.LogRecord) -> Text:
-        if record.levelno >= logging.ERROR:
-            style = "bold red"
-        elif record.levelno >= logging.WARNING:
-            style = "bold yellow"
-        else:
-            style = "bold green"
-        return Text(f"{self.path[-PATH_WIDTH:]:<{PATH_WIDTH}}", style=style)
-
-
-menu_handler = MenuRichHandler(
-    console=Console(),
-    show_path=False,
-    show_time=True,
-    omit_repeated_times=False,
-    log_time_format="|%Y-%m-%d %H:%M:%S|",
-)
-log = logging.getLogger("MENU")
-log.addHandler(menu_handler)
-log.propagate = False  # keep menu lines out of the root handler
-log.setLevel(logging.INFO)
+from .menu_log import log, set_path, prompt
 
 readline.parse_and_bind("tab: complete")
 
@@ -77,7 +46,7 @@ class Menu:
 
     def print_help(self, tgt: dict[str, Any]) -> None:
         for name, (descr, _) in self._lines.items():
-            print(f"{name:<12} {descr}")
+            log.info(f"{name:<12} {descr}")
 
     def path(self) -> str:
         if self._parent is None:
@@ -87,14 +56,14 @@ class Menu:
             return name + self._name + "/"
 
     def path_print(self, tgt: dict[str, Any]) -> None:
-        print(self.path())
+        log.info(self.path())
 
     def steer(self, tgt: dict[str, Any]) -> None:
         while True:
             readline.set_completer(self._complete)
-            menu_handler.path = self.path().strip("/") or "ROOT"
+            set_path(self.path())
             try:
-                cmd = input(self.path() + " > ").strip().upper()
+                cmd = input(prompt("> ")).strip().upper()
             except KeyboardInterrupt:
                 # ASK TO KEEP SATELLITES IN ORBIT
                 log.info("Exiting menu")

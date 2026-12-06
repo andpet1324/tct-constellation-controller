@@ -8,6 +8,7 @@ from typing import Any
 
 from .scans.common import reconfigure
 from .prompts import readline_float, readline_int
+from .menu_log import log
 
 
 def set_bias(tgt: dict[str, Any]) -> None:
@@ -19,8 +20,8 @@ def set_bias(tgt: dict[str, Any]) -> None:
     try:
         reconfigure(tgt["ctrl"], tgt["hv"], recfg, timeout=360) # Setting the bias takes time
     except TimeoutError as err:
-        print(f"Waiting for state ORBIT failed with {err}")
-        print("Check if the current reached compliance.")
+        log.error(f"Waiting for state ORBIT failed with {err}")
+        log.warning("Check if the current reached compliance.")
         return
 
     new_voltage = (tgt["hv"].read_output().payload)["voltage"]
@@ -35,7 +36,7 @@ def set_laser_dac(tgt: dict[str, Any]) -> None:
     try:
         reconfigure(tgt["ctrl"], tgt["laser"], recfg, timeout=60)
     except TimeoutError as err:
-        print(f"Waiting for state ORBIT failed with {err}")
+        log.error(f"Waiting for state ORBIT failed with {err}")
         return
 
     tgt["ctrl"].log.status(f"Laser DAC set to {dac}")
@@ -49,7 +50,7 @@ def set_laser_frequency(tgt: dict[str, Any]) -> None:
     try:
         reconfigure(tgt["ctrl"], tgt["laser"], recfg, timeout=60)
     except TimeoutError as err:
-        print(f"Waiting for state ORBIT failed with {err}")
+        log.error(f"Waiting for state ORBIT failed with {err}")
         return
 
     tgt["ctrl"].log.status(f"Laser frequency set to {frequency}")

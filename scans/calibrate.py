@@ -10,6 +10,7 @@ from constellation.core.controller import SatelliteCommLink
 
 from ..controller import TCTController
 from ..prompts import readline_bool
+from ..menu_log import log
 
 
 def calibrate(
@@ -38,13 +39,13 @@ def calibrate(
 
 
 def cmd_calibrate(tgt: dict[str, Any]) -> None:
-    print("Self-calibrate the scope and home the stage")
+    log.info("Self-calibrate the scope and home the stage")
     scope = readline_bool("Calibrate the scope?", False)
     stage = readline_bool("Calibrate the stage?", False)
     try:
         calibrate(tgt["ctrl"], tgt["daq"], tgt["stage"], scope, stage)
     except Exception as err:
-        print(f"Calibration ended with error: {err}")
+        log.error(f"Calibration ended with error: {err}")
     finally:
-        print("Calibration ended")
+        log.info("Calibration ended")
         return

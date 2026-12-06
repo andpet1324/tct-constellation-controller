@@ -14,6 +14,7 @@ from ..controller import TCTController, daq_type
 from ..prompts import readline_int, readline_dir
 from .h5_alibava import AlibavaRun
 from ..scans.common import read_hv, reconfigure, run_identifier, data_directory, get_position, clear_h5
+from ..menu_log import log
 
 
 def pedestal_scan(
@@ -51,13 +52,13 @@ def cmd_pedestal_scan(tgt: dict[str, Any]) -> None:
     trgs = readline_int("triggers", 1000)
     csv_dir = readline_dir("data directory for csv")
     if csv_dir is None:
-        print("CSV directory required!")
+        log.warning("CSV directory required!")
         return
     data_dir = data_directory(tgt["cfg"], tgt["writer"])
     try:
         pedestal_scan(tgt["ctrl"], tgt["stage"], tgt["daq"], tgt["hv"], trgs, data_dir, csv_dir)
     except Exception as err:
-        print(f"Pedestal scan interrupted with error: {err}")
+        log.error(f"Pedestal scan interrupted with error: {err}")
     finally:
-        print("Pedestal scan ended")
+        log.info("Pedestal scan ended")
         return
