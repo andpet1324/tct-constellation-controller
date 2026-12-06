@@ -38,7 +38,7 @@ def motor_scan(
     """
 
     if daq_type(daq) == "ALIBAVA":
-        ctrl.log.status(f"Setting Alibava to RADSOURCE mode")
+        ctrl.log.info(f"Setting Alibava to RADSOURCE mode")
         reconfigure(ctrl, daq, {"run_type": "RADSOURCE"})
 
     # z is the outermost loop in this configuration, and x the innermost
@@ -54,12 +54,12 @@ def motor_scan(
     for v_index, voltage in enumerate(vrange, start=1):
         # Set HV
         if voltage is not None:
-            ctrl.log.status(f"Voltage {v_index}/{len(vrange)}: {voltage}V")
+            ctrl.log.info(f"Voltage {v_index}/{len(vrange)}: {voltage}V")
             reconfigure(ctrl, hv, {"voltage": float(voltage)}, timeout=120)
 
         for index, position in enumerate(points, start=1):
             # Change position
-            ctrl.log.status(f"Point {index}/{len(points)}: {position}")
+            ctrl.log.info(f"Point {index}/{len(points)}: {position}")
             reconfigure(ctrl, stage, {"axes": {axis: {"position": mm} for axis, mm in position.items()}})
 
             try:
@@ -70,25 +70,25 @@ def motor_scan(
 
                 try:
                     with open_run(run_id, data_dir, daq, clear=True) as run:
-                        ctrl.log.status(f"Data written to {run.to_csv(csv_dir, point)}")
+                        ctrl.log.info(f"Data written to {run.to_csv(csv_dir, point)}")
                 except Exception as err:
                     ctrl.log.warning(f"Could not write {run_id} to csv: {err}")
             except KeyboardInterrupt:
                 if voltages is not None:
-                    ctrl.log.status(f"Setting voltage to {voltages[0]}V")
+                    ctrl.log.info(f"Setting voltage to {voltages[0]}V")
                     reconfigure(ctrl, hv, {"voltage": float(voltages[0])}, timeout=120)
                 clear_h5(pathlib.Path(data_dir) / f"data_{run_id}.h5")
                 return
     if voltages is not None:
-        ctrl.log.status(f"Setting voltage to {voltages[0]}V")
+        ctrl.log.info(f"Setting voltage to {voltages[0]}V")
         reconfigure(ctrl, hv, {"voltage": float(voltages[0])}, timeout=120)
     return
 
 
 def cmd_motor_scan(tgt: dict[str, Any]) -> None:
-    tgt["ctrl"].log.status("Starting motor scan...")
+    tgt["ctrl"].log.info("Starting motor scan...")
     initial_pos = get_position(tgt["ctrl"], tgt["stage"])
-    tgt["ctrl"].log.status(f"Stages currently at {initial_pos}")
+    tgt["ctrl"].log.info(f"Stages currently at {initial_pos}")
 
     trgs = readline_int("Triggers", 1000)
 

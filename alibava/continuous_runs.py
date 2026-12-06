@@ -16,7 +16,7 @@ def run_pedestals(
     data_dir: pathlib.Path,
 ) -> None:
     """Take data in PEDESTAL mode for an amount of triggers"""
-    ctrl.log.status(f"Setting Alibava to PEDESTAL mode")
+    ctrl.log.info(f"Setting Alibava to PEDESTAL mode")
     reconfigure(ctrl, daq, {"run_type": "PEDESTAL"})
 
     count = 0
@@ -41,7 +41,7 @@ def run_adc(
     report_pos: bool,
 ) -> None:
     """Take data in RADSOURCE mode for an amount of triggers"""
-    ctrl.log.status(f"Setting Alibava to RADSOURCE mode")
+    ctrl.log.info(f"Setting Alibava to RADSOURCE mode")
     reconfigure(ctrl, daq, {"run_type": "RADSOURCE"})
 
     count = 0
@@ -54,7 +54,7 @@ def run_adc(
             count += 1
             if report_pos:
                 pos = get_position(ctrl, stage)
-                ctrl.log.status(f"Stages currently at {pos}")
+                ctrl.log.info(f"Stages currently at {pos}")
 
     except KeyboardInterrupt:
         for run_id in run_ids:

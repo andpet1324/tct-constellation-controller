@@ -114,7 +114,7 @@ class TCTController(ScriptableController, MonitoringListener):
         
         self._run_id = run_identifier
         collected = self.num_triggers
-        self.log.status(f"Run {run_identifier} finished with {collected} triggers")
+        self.log.info(f"Run {run_identifier} finished with {collected} triggers")
         return collected
 
     def land_all(self) -> None:

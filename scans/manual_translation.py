@@ -27,11 +27,11 @@ def manual_translation(
 ) -> None:
     """Move the stage to positions entered by the user and trigger."""
     if daq_type(daq) == "ALIBAVA":
-        ctrl.log.status(f"Setting Alibava to RADSOURCE mode")
+        ctrl.log.info(f"Setting Alibava to RADSOURCE mode")
         reconfigure(ctrl, daq, {"run_type": "RADSOURCE"})
 
     position = get_position(ctrl, stage)
-    ctrl.log.status(f"Stages currently at {position}")
+    ctrl.log.info(f"Stages currently at {position}")
     run_ids = []
 
     # Wait for user input and then move the stages
@@ -51,7 +51,7 @@ def manual_translation(
             continue
         position = dict(zip(position, values))
 
-        ctrl.log.status(f"Moving to position {position}")
+        ctrl.log.info(f"Moving to position {position}")
         reconfigure(ctrl, stage, {"axes": {axis: {"position": mm} for axis, mm in position.items()}})
 
         run_id = run_identifier("manual_scan")
@@ -68,11 +68,11 @@ def manual_translation(
         if csv_dir is not None:
             try:
                 with open_run(run_id, data_dir, daq) as run:
-                    ctrl.log.status(f"Waveforms written to {run.to_csv(csv_dir, point)}")
+                    ctrl.log.info(f"Waveforms written to {run.to_csv(csv_dir, point)}")
             except Exception as err:
                 ctrl.log.warning(f"Could not write {run_id} to csv: {err}")
 
-    ctrl.log.status(f"Ended translation at position: {position}")
+    ctrl.log.info(f"Ended translation at position: {position}")
     return
 
 def cmd_manual_translation(tgt: dict[str, Any]) -> None:

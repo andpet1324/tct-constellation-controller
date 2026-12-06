@@ -31,14 +31,14 @@ def bias_scan(
         The range is (start, stop, step).
     """
     if daq_type(daq) == "ALIBAVA":
-        ctrl.log.status(f"Setting Alibava to RADSOURCE mode")
+        ctrl.log.info(f"Setting Alibava to RADSOURCE mode")
         reconfigure(ctrl, daq, {"run_type": "RADSOURCE"})
 
     if not voltages:
         raise ValueError("Voltage range contains no points")
 
     for index, voltage in enumerate(voltages, start=1):
-        ctrl.log.status(f"Voltage {index}/{len(voltages)}: {voltage}V")
+        ctrl.log.info(f"Voltage {index}/{len(voltages)}: {voltage}V")
 
         reconfigure(ctrl, hv, {"voltage": voltage})
 
@@ -52,7 +52,7 @@ def bias_scan(
 
             try:
                 with open_run(run_id, data_dir, daq, clear=True) as run:
-                    ctrl.log.status(f"Data written to {run.to_csv(csv_dir, point)}")
+                    ctrl.log.info(f"Data written to {run.to_csv(csv_dir, point)}")
             except Exception as err:
                 ctrl.log.warning(f"Could not write {run_id} to csv: {err}")
         except KeyboardInterrupt:

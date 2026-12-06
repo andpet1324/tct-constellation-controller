@@ -28,7 +28,7 @@ def pedestal_scan(
 ) -> None:
     """Take data in PEDESTAL mode for an amount of triggers"""
     if daq_type(daq) == "ALIBAVA":
-        ctrl.log.status(f"Setting Alibava to PEDESTAL mode")
+        ctrl.log.info(f"Setting Alibava to PEDESTAL mode")
         reconfigure(ctrl, daq, {"run_type": "PEDESTAL"})
 
     position = get_position(ctrl, stage)
@@ -44,7 +44,7 @@ def pedestal_scan(
 
     try:
         with AlibavaRun.from_run_id(run_id, data_dir, str(daq), clear=True) as run:
-            ctrl.log.status(f"Data written to {run.to_csv_pedestals(csv_dir, point)}")
+            ctrl.log.info(f"Data written to {run.to_csv_pedestals(csv_dir, point)}")
     except Exception as err:
         ctrl.log.warning(f"Could not write {run_id} to csv: {err}")
 

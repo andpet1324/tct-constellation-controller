@@ -26,7 +26,7 @@ def laser_scan(
         confused with the LASER mode which relies on internal 
         Alibava pulsing (I think).
     """
-    ctrl.log.status(f"Setting Alibava to RADSOURCE mode")
+    ctrl.log.info(f"Setting Alibava to RADSOURCE mode")
     reconfigure(ctrl, daq, {"run_type": "RADSOURCE"})
 
     position = get_position(ctrl, stage)
@@ -45,7 +45,7 @@ def laser_scan(
     if csv_dir is not None:
         try:
             with AlibavaRun.from_run_id(run_id, data_dir, str(daq), clear=True) as run:
-                ctrl.log.status(f"Data written to {run.to_csv(csv_dir, point)}")
+                ctrl.log.info(f"Data written to {run.to_csv(csv_dir, point)}")
         except Exception as err:
             ctrl.log.warning(f"Could not write {run_id} to csv: {err}")
 
