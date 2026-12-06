@@ -48,7 +48,6 @@ class TCTController(ScriptableController, MonitoringListener):
     def subscribe_metrics(self) -> None:
         # Subscribe to the trigger counters
         if self._daq.upper() == "ALIBAVA":
-            print("Using STAT/TRIG metric!")
             self.set_topics(["STAT/TRIG"])
         elif self._daq.upper() == "LECROY":
             self.set_topics(["STAT/NUM_TRIGGERS"])
