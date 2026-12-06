@@ -38,7 +38,7 @@ menu_handler = MenuRichHandler(
 )
 log = logging.getLogger("MENU")
 log.addHandler(menu_handler)
-log.propagate = False  # keep menu lines out of the root handler
+log.propagate = False
 log.setLevel(logging.INFO)
 
 
@@ -54,4 +54,4 @@ def prompt(text: str = "> ") -> str:
         return f"\001\033[{code}m\002"
     stamp = datetime.now().strftime("|%Y-%m-%d %H:%M:%S|")
     path = f"{menu_handler.path[-PATH_WIDTH:]:<{PATH_WIDTH}}"
-    return f"{esc('2')}{stamp}{esc('0')} {esc('1;32')}{path}{esc('0')} {text}"
+    return f"{esc('2;36')}{stamp}{esc('0')} {esc('1;35')}{path}{esc('0')} {text}"
