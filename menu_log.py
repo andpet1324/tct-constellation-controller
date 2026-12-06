@@ -48,8 +48,7 @@ def set_path(path: str) -> None:
 
 
 def prompt(text: str = "> ") -> str:
-    """Input prompt in the same style: |time| PATH  text"""
-    # \001 and \002 tell readline the escape codes take no width
+    """Input prompt: |time| PATH  text"""
     def esc(code: str) -> str:
         return f"\001\033[{code}m\002"
     stamp = datetime.now().strftime("|%Y-%m-%d %H:%M:%S|")
