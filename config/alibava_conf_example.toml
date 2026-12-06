@@ -11,17 +11,17 @@ calibrate_on_launch = false
 [Standa._default.axes.x]
 serial = 31015
 model = "8MT30_50"
-position = 19.5
+position = 22.0
 
 [Standa._default.axes.y]
 serial = 0x7928
 model = "8MT30_50"
-position = 10.36
+position = 11.5
 
 [Standa._default.axes.z]
 serial = 30954
 model = "8MT30_50"
-position = 30.75
+position = 31.851
 
 # --- Bias voltage ----------------------------------------------------------------
 [Keithley.HV]
@@ -32,7 +32,7 @@ voltage = -0.0 # NEGATIVE FOR ELAD
 voltage_step = 1.0
 settle_time = 0.5
 ovp = 300.0
-compliance = 305e-6
+compliance = 500e-6
 
 # --- Data writer -----------------------------------------------------------------
 [H5DataWriter.Writer]
@@ -78,4 +78,4 @@ latency = 127
 
 [ParticularsLaserController.Laser]
 frequency = 100.0 # Hz (50.0 - 100e3)
-dac = 100 # DAC (0 - 1023)
+dac = 400 # DAC (0 - 1023)

@@ -12,13 +12,15 @@ def controller_menu() -> dict[str, Any]:
     from .alibava.laser_scan import cmd_laser_scan
     from .alibava.focus_finder import cmd_focus_finder
 
-    from .menu_setters import set_bias
+    from .menu_setters import set_bias, set_laser_dac, set_laser_frequency
     from .menu_getters import read_position
 
     return {
         "SETTINGS": ("Settings menu", {
             "SET-BIAS": ("set the bias", set_bias),
             "GET-POSITION": ("get position of the stages", read_position),
+            "SET-DAC": ("set laser dac value", set_laser_dac),
+            "SET-FREQUENCY": ("set laser frequency", set_laser_frequency),
         }),
         "SCANS": ("TCT scans menu", {
             "MANUAL": ("translate stages manually and record data", cmd_manual_translation),
